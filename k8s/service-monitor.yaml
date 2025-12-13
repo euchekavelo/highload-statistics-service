@@ -12,6 +12,6 @@ spec:
       app: highload-metrics-analytics-service
   endpoints:
     - port: metrics
-      interval: 30s
+      interval: 5s
       path: /actuator/prometheus
       scrapeTimeout: 5s
