@@ -1,0 +1,17 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: ingress-highload-metrics-analytics-service
+  namespace: default
+spec:
+  rules:
+    - host: euchekavelo.tw1.ru
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: service-highload-metrics-analytics-service
+                port:
+                  number: 8080

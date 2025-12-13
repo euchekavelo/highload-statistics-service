@@ -1,22 +1,43 @@
-# Getting Started
+# Высоконагруженный сервис аналитики потоковых данных (метрик)
 
-### Reference Documentation
-For further reference, please consider the following sections:
+## Описание
+Простое веб-приложение с эндпоинтом **/metrics** для записи информации о метриках в Redis под высокой нагрузкой. 
+Также в приложении реализован публичным метод в сервисе аналитики, который каждые 5 секунд в фоновом режиме производит 
+расчет аналитики и запись ее в лог: rolling average – для сглаживания, z-score – для аномалий. 
+Расчет предсказаний и возможных аномалий производится в рамках окна 50 последних событий (данных) из Redis, 
+отсортированных по timestamp в порядке убывания.
 
-* [Official Gradle documentation](https://docs.gradle.org)
-* [Spring Boot Gradle Plugin Reference Guide](https://docs.spring.io/spring-boot/3.5.8/gradle-plugin)
-* [Create an OCI image](https://docs.spring.io/spring-boot/3.5.8/gradle-plugin/packaging-oci-image.html)
-* [Spring Web](https://docs.spring.io/spring-boot/3.5.8/reference/web/servlet.html)
+## Технологический стек
 
-### Guides
-The following guides illustrate how to use some features concretely:
+- **Java 23**
+- **Spring Boot 3.5.8**
+- **Gradle Kotlin DSL** (сборка проекта)
+- **Spring Web** (REST API)
+- **Redis** (хранилище)
+- **Kubernetes на базе MicroK8s**
+- **Docker**
 
-* [Building a RESTful Web Service](https://spring.io/guides/gs/rest-service/)
-* [Serving Web Content with Spring MVC](https://spring.io/guides/gs/serving-web-content/)
-* [Building REST services with Spring](https://spring.io/guides/tutorials/rest/)
 
-### Additional Links
-These additional references should also help you:
+## API Эндпоинт
+Получение и сохранение метрик в Redis
 
-* [Gradle Build Scans – insights for your project's build](https://scans.gradle.com#gradle)
+```bash
+curl --location --request POST 'http://195.133.15.188:31001/metrics' \
+--header 'Content-Type: application/json' \
+--data '{
+"timestamp": 17654463134,
+"cpu": "1.0",
+"rps": "100.00"
+}'
+```
 
+
+## Структура K8s манифестов
+
+Папка `k8s/` содержит следующие манифесты:
+
+- **`deployment.yaml`** - Kubernetes Deployment для развертывания приложения с указанными replicas и resource limits
+- **`service.yaml`** - Service для балансировки нагрузки между подами внутри кластера и для доступа по DNS
+- **`ingress.yaml`** - Ingress ресурс для маршрутизации внешнего HTTP(S) трафика
+- **`hpa.yaml`** - HorizontalPodAutoscaler для автоматического масштабирования на основе метрик CPU и памяти
+- **`service-monitor.yaml`** - ServiceMonitor для Prometheus для сбора метрик приложения

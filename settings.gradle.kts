@@ -1,1 +1,1 @@
-rootProject.name = "highload-statistics-service"
+rootProject.name = "highload-metrics-analytics-service"

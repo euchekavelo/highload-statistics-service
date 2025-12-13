@@ -1,4 +1,4 @@
-package ru.mephi.highloadstatisticsservice;
+package ru.mephi.highloadmetricsanalyticsservice;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,0 +1,17 @@
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: spring-boot-app-monitor
+  namespace: default
+  labels:
+    app: highload-metrics-analytics-service
+    release: prometheus
+spec:
+  selector:
+    matchLabels:
+      app: highload-metrics-analytics-service
+  endpoints:
+    - port: metrics
+      interval: 5s
+      path: /actuator/prometheus
+      scrapeTimeout: 5s
